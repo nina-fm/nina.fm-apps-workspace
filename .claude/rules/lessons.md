@@ -25,6 +25,7 @@ l'issue citée. `/nina:harnais` mesure et fait le tri.
 - Corps de commentaire, d'issue ou de PR : `--body-file`, écrit par heredoc `<<'EOF'` — en argument, zsh exécute les backticks et casse sur les apostrophes
 - Aucun `Closes` / `Fixes` / `Resolves #N` dans un **message de commit** : il ferme l'issue au squash, quoi que dise le corps de la PR (workspace#55) ; `Refs #N`
 - Une collection se lit avec `--paginate` (sinon 30 éléments) ; `--slurp` refuse `--jq` : `… --paginate --slurp | jq '.[][]'`
+- `gh run list --commit <sha>` renvoie vide même quand le run existe : filtrer `--json headSha` en jq ; et la page githubstatus peut afficher une panne d'Actions après son rétablissement, les runs font foi (api#85)
 
 ## GitHub hors fichiers
 
