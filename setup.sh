@@ -87,6 +87,26 @@ for repo in "${REPOS[@]}"; do
   fi
 done
 
+# ── 7. Plugin Claude Code nina ──────────────────────────────────────
+# Les settings.json versionnés activent le plugin sans l'installer, et une
+# installation ne vaut que pour le dossier où elle est faite : il en faut une
+# par repo. Scope local, car le scope project réécrit le settings.json
+# versionné (ordre des clés) et laisserait les six repos modifiés.
+echo ""
+echo "🧩 Plugin Claude Code nina..."
+if command -v claude >/dev/null 2>&1; then
+  claude plugin marketplace add nina-fm/nina.fm-apps-workspace >/dev/null
+  for dir in "$WORKSPACE_DIR" "${REPOS[@]/#/$WORKSPACE_DIR/}"; do
+    if (cd "$dir" && claude plugin install nina@nina.fm --scope local >/dev/null 2>&1); then
+      echo "  ✅ $(basename "$dir")"
+    else
+      echo "  ⚠️  $(basename "$dir") — échec : cd $dir && claude plugin install nina@nina.fm --scope local"
+    fi
+  done
+else
+  echo "  ⚠️  claude non détecté — installer Claude Code puis relancer ce script"
+fi
+
 echo ""
 echo "================================"
 echo "✅ Setup terminé !"
