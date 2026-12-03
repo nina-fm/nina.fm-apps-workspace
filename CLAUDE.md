@@ -71,9 +71,11 @@ retours → merge
 Un défaut trouvé en chemin qu'on ne corrige pas tout de suite va dans une **issue**, pas
 dans une description de PR : une PR mergée n'est plus lue.
 
-Ouvrir une issue quand le sujet est **hors périmètre**, demande un **arbitrage produit**,
-ou appartient à un **autre repo** — celui du code fautif, pas celui où le symptôme est
-apparu. Sinon on corrige sur-le-champ : une issue n'est pas un moyen d'éviter le travail.
+Ouvrir une issue quand le sujet demande un **arbitrage produit**, appartient à un **autre
+repo** — celui du code fautif, pas celui où le symptôme est apparu —, ou relève d'un autre
+chantier. Un défaut du **même chantier** trouvé en route s'embarque dans la PR en cours,
+même s'il élargit son titre : une PR plus large vaut mieux qu'une série d'issues et de PR
+(api#104). Sinon on corrige sur-le-champ : une issue n'est pas un moyen d'éviter le travail.
 
 Une issue utile porte le symptôme **mesuré** (chiffres, pas impressions), la cause si elle
 est connue, les options avec leur coût, et où le défaut a été trouvé.
