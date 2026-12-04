@@ -75,7 +75,7 @@ mesurer) : chaque controller décide. Lis le
   `{ACTION}_{ALL|ANY|OWN}_{ENTITY}` (`READ_ALL_DJS`, `UPDATE_OWN_MIXTAPE`) ou
   `CREATE_{ENTITY}`
 - Guards et décorateurs : `src/auth/interfaces/` (`@Permissions`, `@Public`,
-  `@OwnerOrAdmin`, accès par app)
+  `@OwnedResource` pour une ressource possédée, accès par app)
 
 ## Côté frontend
 
