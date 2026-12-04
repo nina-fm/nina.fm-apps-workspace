@@ -38,6 +38,10 @@ Ce qui se fait par `gh api`, sans lire de fichier, ne charge aucune règle à `p
 
 Avant toute commande sur le serveur, lire `~/Sites/nina/nina.fm-infra-workspace/CLAUDE.md` : lecture seule par `ninsh`, jamais `ssh` direct ; reverse proxy et DNS vivent dans `nina.fm-webserver` (website#76).
 
+## LibreTime
+
+L'API locale lit la LibreTime de prod (`LIBRETIME_API_URL=https://prog.nina.fm`) : jamais d'écriture vers elle depuis le local, ni compte d'écriture dans un `.env` local ; une recette d'écriture passe par un bouchon local de LibreTime (faceb#89).
+
 ## Chercher dans les repos
 
 Le code de faceb est dans `app/`, celui de mixtaper dans `src/` : chercher depuis la racine (`git ls-files | xargs grep`), jamais dans un dossier supposé.
