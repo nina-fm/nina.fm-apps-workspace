@@ -11,6 +11,7 @@ l'issue citée. `/nina:harnais` mesure et fait le tri.
 - Un mot qui commence par `=` est une expansion (`echo =====` → `==== not found`) : séparateurs entre guillemets
 - `$var:x` applique le modificateur `:x` (`"$B:src/…"` substitue) : accolades, `"${B}:src/…"`
 - Une variable non quotée n'est **pas** découpée en mots : `"${spec%%:*}"` / `"${spec##*:}"`, ou `${=spec}`
+- `cmd | tail; echo $?` rend le code de `tail`, pas celui de `cmd` : `${pipestatus[1]}`, ou sortie redirigée vers un fichier (workspace#87)
 - Une fonction qui porte le nom d'un alias (`g`, `gp`…) échoue en `parse error` : `function nom { … }` avec un nom improbable
 - Un remplacement qui lit une variable absente (`perl … $ENV{SEC}`) remplace par du vide en silence : `open … or die` en tête, puis relire le fichier avant publication
 - `grep -v NOM` exclut tout nom qui **contient** le motif : filtrer sur le nom exact (`find … ! -name 'README.md'`)
