@@ -42,7 +42,7 @@ Avant toute commande sur le serveur, lire `~/Sites/nina/nina.fm-infra-workspace/
 
 ## LibreTime
 
-L'API locale lit la LibreTime de prod (`LIBRETIME_API_URL=https://prog.nina.fm`) : jamais d'écriture vers elle depuis le local, ni compte d'écriture dans un `.env` local ; une recette d'écriture passe par un bouchon local de LibreTime (faceb#89).
+Une recette d'écriture LibreTime passe par un bouchon local : `LIBRETIME_API_URL=http://127.0.0.1:<port>/api/v2/files` en variable d'environnement au lancement de l'API, avec le compte d'écriture ; hors prod, l'API refuse tout autre hôte (faceb#89, api#110).
 
 ## Recette dans Chrome
 
