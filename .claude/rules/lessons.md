@@ -44,6 +44,10 @@ Avant toute commande sur le serveur, lire `~/Sites/nina/nina.fm-infra-workspace/
 
 L'API locale lit la LibreTime de prod (`LIBRETIME_API_URL=https://prog.nina.fm`) : jamais d'écriture vers elle depuis le local, ni compte d'écriture dans un `.env` local ; une recette d'écriture passe par un bouchon local de LibreTime (faceb#89).
 
+## Recette dans Chrome
+
+Un clic par coordonnées part en pixels CSS de la page, pas dans le cadre de la capture, dont la largeur diffère d'un onglet à l'autre : le « Enregistrer » d'un en-tête tombait sur la croix voisine. Cliquer par `ref` (`find`, `read_page`), et contrôler l'effet en base (faceb#105).
+
 ## Chercher dans les repos
 
 Le code de faceb est dans `app/`, celui de mixtaper dans `src/` : chercher depuis la racine (`git ls-files | xargs grep`), jamais dans un dossier supposé.
