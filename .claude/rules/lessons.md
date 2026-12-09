@@ -50,7 +50,7 @@ Une session parallèle peut déjà tenir `:4000` : une API lancée par-dessus me
 
 ## Compte créé en recette
 
-Il vit en base **et** dans le core SuperTokens : supprimer les lignes `user` et `profile` laisse un orphelin (login en `404 User profile not found`, `401` une fois parti). `POST :3567/user/remove` avec l'id complet (`uid` du `front-token`) et la clé `API_KEYS` du conteneur `supertokens-core` ; le core répond `OK` même pour un id inconnu, le login en `401` fait foi (mixtaper#89).
+Il vit en base **et** dans le core SuperTokens : supprimer les lignes `user` et `profile` laisse un orphelin (login en `404 User profile not found`, `401` une fois parti). `POST :3567/user/remove` avec l'id complet (`uid` du `front-token`) et la clé `API_KEYS` du conteneur `supertokens-core` ; le core répond `OK` même pour un id inconnu, le login refusé en `400` fait foi (mixtaper#89, #96).
 
 ## Recette dans Chrome
 
