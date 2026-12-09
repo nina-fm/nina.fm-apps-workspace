@@ -44,6 +44,10 @@ Avant toute commande sur le serveur, lire `~/Sites/nina/nina.fm-infra-workspace/
 
 Une recette d'écriture LibreTime passe par un bouchon local : `LIBRETIME_API_URL=http://127.0.0.1:<port>/api/v2/files` en variable d'environnement au lancement de l'API, avec le compte d'écriture ; hors prod, l'API refuse tout autre hôte (faceb#89, api#110).
 
+## API partagée entre sessions
+
+Une session parallèle peut déjà tenir `:4000` : une API lancée par-dessus meurt en `EADDRINUSE` pendant que l'autre répond, et la recette mesure un autre code. Avant de recetter, `lsof -iTCP:4000 -sTCP:LISTEN` doit montrer son propre processus (faceb#112).
+
 ## Compte créé en recette
 
 Il vit en base **et** dans le core SuperTokens : supprimer les lignes `user` et `profile` laisse un orphelin (login en `404 User profile not found`, `401` une fois parti). `POST :3567/user/remove` avec l'id complet (`uid` du `front-token`) et la clé `API_KEYS` du conteneur `supertokens-core` ; le core répond `OK` même pour un id inconnu, le login en `401` fait foi (mixtaper#89).
