@@ -54,7 +54,7 @@ Il vit en base **et** dans le core SuperTokens : supprimer les lignes `user` et 
 
 ## Recette dans Chrome
 
-Un clic par coordonnées part en pixels CSS de la page, pas dans le cadre de la capture, dont la largeur diffère d'un onglet à l'autre : le « Enregistrer » d'un en-tête tombait sur la croix voisine. Cliquer par `ref` (`find`, `read_page`), et contrôler l'effet en base (faceb#105).
+Le repère d'un clic par coordonnées varie d'un onglet à l'autre (pixels CSS ou cadre de la capture) : le « Enregistrer » d'un en-tête tombait sur la croix voisine (faceb#105), un item de menu sur celui du dessous (mixtaper#93). Cliquer par `ref` (`find`, `read_page`), sauf sur un `menuitem` Kobalte, qu'un clic par `ref` ne déclenche pas : coordonnées converties dans le cadre de la capture (`innerWidth` contre largeur de la capture). Toujours contrôler l'effet : requête réseau, état en base.
 
 ## Chercher dans les repos
 
