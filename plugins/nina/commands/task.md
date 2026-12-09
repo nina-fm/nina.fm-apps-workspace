@@ -113,7 +113,7 @@ Structurer le plan **exactement** ainsi :
 [Changements nécessaires dans `nina.fm-api` ou dans une autre app — ou **Aucun**]
 
 #### Questions ouvertes
-[Ambiguïtés ou décisions à prendre par l'utilisateur — ou **Aucune**]
+[Ambiguïtés ou décisions à prendre par l'utilisateur — ou **Aucune**. Un défaut voisin du même chantier, ou une décision que le code tranchera, n'est pas une question : il s'embarque dans le plan (faceb#112)]
 
 #### Estimation
 [ ] Petit (< 2h) [ ] Moyen (2–4h) [ ] Grand (> 4h)
