@@ -331,8 +331,7 @@ nina.fm-website/                       ← Repo Astro (son propre git)
 nina.fm-auth/                          ← Repo infra SuperTokens (son propre git)
 ├── CLAUDE.md
 ├── README.md
-├── QUICK_START.md
-├── docs/                              ← Architecture, déploiement, RBAC, workflows…
+├── docs/                              ← Architecture, déploiement, dashboard
 ├── docker-compose.dev.yml             ← SuperTokens core + postgres dédié
 ├── docker-compose.prod.yml
 ├── Makefile
