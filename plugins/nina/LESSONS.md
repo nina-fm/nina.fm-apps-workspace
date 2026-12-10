@@ -16,8 +16,8 @@ repos. À lire avant de toucher aux hooks, aux commandes ou à `bin/`.
   session, qui n'était que le texte de cette leçon. Filtrer avec `jq` sur
   `.type == "attachment"` et `.attachment.type` contenant `hook`.
 - Une session `claude -p` n'a **ni l'outil Glob ni l'outil Grep** (ToolSearch ne les
-  trouve pas non plus) : le modèle se rabat sur Bash, que la garde ne voit pas
-  (workspace#18). Le volet Glob d'une garde ne se recette donc pas par prompt. Appeler
+  trouve pas non plus) : le modèle se rabat sur Bash, d'où le volet Bash de la garde
+  (workspace#18). Les volets Glob et Grep d'une garde ne se recettent donc pas par prompt. Appeler
   directement le script installé,
   `~/.claude/plugins/cache/nina-fm/nina/<version>/hooks/guard-env.sh`, avec le JSON
   `{"tool_name":"Glob",…}` sur stdin, et relever sortie et code.
