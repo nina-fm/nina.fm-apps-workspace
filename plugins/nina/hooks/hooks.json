@@ -7,8 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-env.sh\"",
-            "statusMessage": "Vérification accès .env..."
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-env.sh\""
           }
         ]
       }

@@ -30,6 +30,7 @@ expect allow '{"tool_name":"Glob","tool_input":{"pattern":"**/.env.example"}}'
 expect deny '{"tool_name":"Glob","tool_input":{"pattern":"**/.env*"}}'
 expect deny '{"tool_name":"Glob","tool_input":{"pattern":".env"}}'
 expect deny '{"tool_name":"Glob","tool_input":{"pattern":"nina.fm-api/.env.local"}}'
+expect deny '{"tool_name":"Glob","tool_input":{"pattern":"**/{.env,.env.local}"}}'
 
 expect allow '{"tool_name":"Grep","tool_input":{"pattern":"FOO","path":"src"}}'
 expect allow '{"tool_name":"Grep","tool_input":{"pattern":"FOO","path":"/x/.env.example"}}'
@@ -37,6 +38,9 @@ expect allow '{"tool_name":"Grep","tool_input":{"pattern":"FOO","glob":"**/*.ts"
 expect deny '{"tool_name":"Grep","tool_input":{"pattern":"FOO","path":"/x/.env"}}'
 expect deny '{"tool_name":"Grep","tool_input":{"pattern":"FOO","path":"nina.fm-api/.env.local"}}'
 expect deny '{"tool_name":"Grep","tool_input":{"pattern":"FOO","glob":"**/.env*"}}'
+expect deny '{"tool_name":"Grep","tool_input":{"pattern":"FOO","glob":"{.env,.env.local}"}}'
+expect deny '{"tool_name":"Grep","tool_input":{"pattern":"FOO","glob":"*.ts,.env"}}'
+expect allow '{"tool_name":"Grep","tool_input":{"pattern":"FOO","glob":"{*.ts,.env.example}"}}'
 
 expect allow '{"tool_name":"Bash","tool_input":{"command":"ls"}}'
 expect allow '{"tool_name":"Bash","tool_input":{"command":"git status"}}'
@@ -50,8 +54,14 @@ expect ask '{"tool_name":"Bash","tool_input":{"command":"docker compose --env-fi
 expect ask '{"tool_name":"Bash","tool_input":{"command":"grep FOO .env|wc -l"}}'
 expect ask '{"tool_name":"Bash","tool_input":{"command":"echo $(<.env)"}}'
 expect ask '{"tool_name":"Bash","tool_input":{"command":"ls\ncat '"'"'.env'"'"'"}}'
-# Faux positif assumé : d'où ask plutôt que deny côté Bash
+expect ask '{"tool_name":"Bash","tool_input":{"command":"cat <<\"EOF\"\nx\nEOF\ncat .env"}}'
+expect ask '{"tool_name":"Bash","tool_input":{"command":"cat <<EOF\n$(cat .env)\nEOF"}}'
+# Corps d'un heredoc quoté : texte écrit, pas un fichier lu
+expect allow '{"tool_name":"Bash","tool_input":{"command":"cat > b.md <<'"'"'EOF'"'"'\nprotège les .env\nEOF\ngh pr edit --body-file b.md"}}'
+expect allow '{"tool_name":"Bash","tool_input":{"command":"cat <<-\"FIN\"\n\t.env.local\n\tFIN"}}'
+# Faux positifs assumés : d'où ask plutôt que deny côté Bash
 expect ask '{"tool_name":"Bash","tool_input":{"command":"cp .env.example .env"}}'
+expect ask '{"tool_name":"Bash","tool_input":{"command":"git commit -m \"fix: garde .env\""}}'
 expect allow '{}'
 
 if [[ $failures -gt 0 ]]; then
