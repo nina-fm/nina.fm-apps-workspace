@@ -70,11 +70,6 @@ jobs:
       - name: Lint des workflows
         run: ./actionlint -color
 
-      # Le contrôle planifié ne tourne qu'une fois par jour, sur `main` : sans ce test, un
-      # filtre cassé ne se verrait qu'en prod, par une issue fantôme ou un silence.
-      - name: Test du contrôle des releases manquantes
-        run: bash .github/scripts/releases-manquantes.test.sh
-
       - name: Contrat des workflow_call — l'appelant valide doit passer
         run: ./actionlint -color .github/workflow-tests/valid-caller.yml
 
@@ -123,3 +118,24 @@ jobs:
 
           echo "✅ Les $n erreurs attendues sont toutes relevées, une par catégorie :"
           cat /tmp/invalid-caller.log
+
+      # Toutes les suites shell du dépôt, découvertes plutôt qu'énumérées : une suite ajoutée
+      # tourne sans toucher ici. Celles du plugin `nina` gardent ce qui pilote les sessions des
+      # cinq repos (garde `.env`, plan, diff relu par `/nina:review`), où une régression ne se
+      # voit qu'à l'usage ; celle des releases manquantes, un contrôle planifié qui ne tourne
+      # qu'une fois par jour, sur `main` (workspace#29). Toutes tournent, même après un échec,
+      # et une liste vide échoue : une étape qui ne lance rien ne doit pas passer au vert.
+      # En dernier et sous `!cancelled()` : un contrat cassé ne masque pas les suites, et une
+      # suite en échec ne fait pas sauter les contrats ; chaque run rend les deux verdicts.
+      - name: Tests shell du dépôt
+        if: ${{ !cancelled() }}
+        run: |
+          mapfile -t suites < <(git ls-files '*.test.sh')
+          [ "${#suites[@]}" -gt 0 ] || { echo "::error::Aucune suite *.test.sh trouvée."; exit 1; }
+          failed=0
+          for suite in "${suites[@]}"; do
+            echo "::group::$suite"
+            bash "$suite" || { echo "::error file=$suite::Suite en échec."; failed=1; }
+            echo "::endgroup::"
+          done
+          exit "$failed"

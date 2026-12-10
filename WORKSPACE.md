@@ -252,12 +252,13 @@ La mise à jour ne vaut que pour le repo où on la lance, et prend effet à la s
 
 ```bash
 claude --plugin-dir plugins/nina                                  # charge le plugin local
-bash plugins/nina/hooks/guard-env.test.sh                         # test de la garde .env
-bash plugins/nina/bin/plan.test.sh                                # test de plan.sh (gh simulé)
-bash plugins/nina/bin/harnais.test.sh                             # test de harnais.sh (HOME simulé)
-bash plugins/nina/bin/harnais-conso.test.sh                       # test de harnais-conso.sh (transcripts de fixture)
+for t in $(git ls-files '*.test.sh'); do bash "$t" || echo "ÉCHEC $t"; done   # suites shell
 claude plugin validate . && claude plugin validate plugins/nina   # structure
 ```
+
+Les suites shell (`*.test.sh`, à côté du script qu'elles testent) sont les mêmes que
+lance `validate-workflows.yml` à chaque PR : une suite ajoutée y tourne sans toucher au
+workflow (#29).
 
 **Désigner un fichier du plugin** dans un hook ou une commande : `${CLAUDE_PLUGIN_ROOT}`, avec accolades. Il est substitué dans le texte d'une commande comme dans ses blocs `` !`…` ``. Sans accolades, `$CLAUDE_PLUGIN_ROOT` fait échouer le contrôle de permission d'un bloc `` !`…` ``.
 
