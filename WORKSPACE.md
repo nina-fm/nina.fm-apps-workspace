@@ -240,10 +240,10 @@ Ne pas passer par `claude plugin marketplace add` : la commande inscrit la marke
 
 **Distribution** : la marketplace est lue sur `main` depuis GitHub. Une modification du plugin n'atteint les repos qu'une fois mergée sur `main`. `plugin.json` ne porte pas de `version` : la version installée est le commit (`claude plugin list` affiche son SHA). Une `version` figerait le plugin tant qu'on oublierait de l'incrémenter.
 
-Le merge ne se propage pas seul (mesuré au merge de #21) : après une nouvelle session, le workspace était toujours en `e31ee2927ba8` et la copie locale de la marketplace sur l'ancien commit. Dans chaque repo, après un merge du plugin :
+Le merge ne se propage pas seul (mesuré au merge de #21) : après une nouvelle session, le workspace était toujours en `e31ee2927ba8` et la copie locale de la marketplace sur l'ancien commit. Dans chaque repo, après un merge du plugin, avec la portée de **son** installation (ligne `Scope` de `claude plugin list`) : une autre portée échoue en `Plugin "nina" is not installed at scope project` (mesuré au merge de #93, où les six installations étaient en `local`). Depuis le workspace, pour les six :
 
 ```bash
-claude plugin update nina@nina.fm --scope project   # rafraîchit la marketplace, ne touche pas settings.json
+for r in . nina.fm-*; do (cd "$r" && claude plugin update nina@nina.fm --scope local); done   # rafraîchit la marketplace, ne touche pas settings.json
 ```
 
 La mise à jour ne vaut que pour le repo où on la lance, et prend effet à la session suivante.
