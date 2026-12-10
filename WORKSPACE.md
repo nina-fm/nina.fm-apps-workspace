@@ -182,7 +182,7 @@ Avant de toucher aux hooks, aux commandes ou à `bin/` : `plugins/nina/LESSONS.m
 
 Contenu actuel :
 
-- **Garde `.env`** : un hook `PreToolUse` sur `Read|Glob` qui refuse les fichiers `.env*` sauf `.env.example`.
+- **Garde `.env`** : un hook `PreToolUse` sur `Read|Glob|Grep|Bash` qui protège les fichiers `.env*` sauf `.env.example` : refus pour Read, Glob et Grep, confirmation pour une commande Bash qui en cite un (faux positifs légitimes : `cp .env.example .env`). Elle prévient une lecture involontaire, pas un contournement délibéré.
 - **Plan** : `bin/plan.sh` affiche le Project GitHub du repo, via un hook `SessionStart` (`startup|clear|compact`). Le numéro du Project vient de `NINA_PROJECT`, posé dans le `env` du `.claude/settings.json` du repo (`2` pour le workspace) ; le titre vient du Project. Sans `NINA_PROJECT`, sans `gh` ou hors ligne, le script reste muet. Une ligne « Signal » s'y ajoute quand « Maintenant » est vide, ou qu'il déborde : plus d'une epic, ou plus de 3 issues hors des sous-issues de l'epic ; c'est un signal, pas une règle bloquante. `bin/` du plugin est dans le PATH d'une session, et chaque écriture nomme le Project visé : celui où est rangée l'epic de l'issue ; sans epic, celui où l'issue est déjà rangée ; sinon celui de `NINA_PROJECT`. Plusieurs Projects, ou une epic rangée nulle part, sont refusés plutôt que devinés ; un item archivé ne compte que faute d'item actif, un Project fermé jamais :
   - `plan.sh add <url> <Horizon>` range une issue (Status Todo et son Horizon) ;
   - `plan.sh start <url>` la démarre (In Progress et Maintenant), avec son epic en Maintenant — lancé par `/nina:task` à la création de la branche ;

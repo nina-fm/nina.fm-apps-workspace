@@ -1,9 +1,9 @@
 {
-  "description": "Garde .env : refuse la lecture des fichiers de secrets. Plan : affiche le Project GitHub du repo en début de session. Harnais : signale en début de session un dépassement du budget d'instructions",
+  "description": "Garde .env : refuse la lecture des fichiers de secrets par Read, Glob et Grep, demande confirmation pour une commande Bash qui en cite un. Plan : affiche le Project GitHub du repo en début de session. Harnais : signale en début de session un dépassement du budget d'instructions",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Read|Glob",
+        "matcher": "Read|Glob|Grep|Bash",
         "hooks": [
           {
             "type": "command",
