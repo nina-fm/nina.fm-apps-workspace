@@ -60,6 +60,10 @@ Le repère d'un clic par coordonnées varie d'un onglet à l'autre (pixels CSS o
 
 Le code de faceb est dans `app/`, celui de mixtaper dans `src/` : chercher depuis la racine (`git ls-files | xargs grep`), jamais dans un dossier supposé.
 
+## Données de prod mixtaper
+
+Mixtaper n'a pas encore d'utilisateurs : ses données de prod (sessions, pistes, transitions) sont des tests. Un correctif ne prévoit ni comptage ni reprise de l'existant, et le plan ne pose pas la question (api#128).
+
 ## Mutualiser
 
 Un modèle à recopier ne porte que le **commun** : ce qui est propre à chaque repo (`env.NINA_PROJECT`) se décrit à part, avec ses valeurs (api#58).
