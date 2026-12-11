@@ -43,7 +43,7 @@ Les scripts se déduisent du `package.json` à la racine du repo :
 jq -r '.scripts | keys[]' package.json 2>/dev/null
 ```
 
-Lancer dans l'ordre ceux qui existent : `lint`, `type-check`, puis `test:run` s'il existe, sinon `test`. Chaque script passe par son propre `rtk proxy`, le chaînage restant à l'extérieur :
+Lancer dans l'ordre ceux qui existent : `lint`, `type-check`, puis `test:run` s'il existe, sinon `test`, puis `test:e2e` — dans nina.fm-api, il porte l'instantané du contrat OpenAPI, qu'une simple description d'`@ApiResponse` fait échouer en CI (api#128). Chaque script passe par son propre `rtk proxy`, le chaînage restant à l'extérieur :
 
 ```bash
 rtk proxy pnpm lint && rtk proxy pnpm type-check && rtk proxy pnpm test
