@@ -1,0 +1,64 @@
+# TEMPORAIRE — recette de workspace#60, retiré avant le merge.
+name: Recette 60
+
+on:
+  push:
+    branches: [chore/61-epingler-actions-sha]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    env:
+      IMG: ghcr.io/${{ github.repository }}
+      VERSION: 9.9.9
+    steps:
+      - name: Ancienne configuration
+        id: old
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMG }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable={{is_default_branch}}
+          labels: |
+            org.opencontainers.image.title=t
+            org.opencontainers.image.version=${{ env.VERSION }}
+
+      - name: Nouvelle configuration
+        id: new
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMG }}
+          tags: |
+            type=raw,value=${{ env.VERSION }},priority=1000
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable={{is_default_branch}}
+          labels: |
+            org.opencontainers.image.title=t
+
+      - name: Comparer
+        env:
+          OLD_TAGS: ${{ steps.old.outputs.tags }}
+          NEW_TAGS: ${{ steps.new.outputs.tags }}
+          OLD_LABELS: ${{ steps.old.outputs.labels }}
+          NEW_LABELS: ${{ steps.new.outputs.labels }}
+          NEW_VERSION: ${{ steps.new.outputs.version }}
+        run: |
+          printf '%s\n%s\n' "$OLD_TAGS" "$IMG:$VERSION" | sed '/^$/d' | sort > old-tags
+          printf '%s\n' "$NEW_TAGS" | sed '/^$/d' | sort > new-tags
+          echo "--- tags anciens (meta + ajout manuel)"; cat old-tags
+          echo "--- tags nouveaux (meta seul)"; cat new-tags
+          diff old-tags new-tags && echo "TAGS IDENTIQUES"
+          echo "--- labels anciens"; printf '%s\n' "$OLD_LABELS"
+          echo "--- labels nouveaux"; printf '%s\n' "$NEW_LABELS"
+          diff <(printf '%s\n' "$OLD_LABELS" | grep -v '\.created=' | sort) <(printf '%s\n' "$NEW_LABELS" | grep -v '\.created=' | sort) && echo "LABELS IDENTIQUES (hors created)"
+          n=$(printf '%s\n' "$NEW_LABELS" | grep -c '^org.opencontainers.image.version=')
+          echo "labels version : $n ; output version : $NEW_VERSION"
+          [ "$n" -eq 1 ] && printf '%s\n' "$NEW_LABELS" | grep -qx "org.opencontainers.image.version=$VERSION" && [ "$NEW_VERSION" = "$VERSION" ] && echo "VERSION UNIQUE ET JUSTE"
