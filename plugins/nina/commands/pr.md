@@ -31,7 +31,7 @@ gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url // empty'   #
 - Branche courante égale à `$BASE` : s'arrêter, une PR part d'une branche.
 - Aucun commit d'avance et rien à commiter : s'arrêter, il n'y a rien à proposer.
 - Modifications non commitées : demander à l'utilisateur s'il faut les commiter avant de continuer. Un en-tête de commit tient en 100 caractères : commitlint refuse au-delà (`header-max-length`), et le titre de la PR, qui devient celui du squash, suit la même limite. Un commit refusé laisse l'index en place, et le commit suivant de la chaîne l'embarque : un `fix` refusé est ainsi parti sous le `chore:` du changeset, et a été poussé en l'état (api#70). Un commit par commande, `git log -1` pour vérifier qu'il existe avant le suivant.
-- Une PR ouverte existe déjà : lancer quand même les vérifications (étape 2), puis pousser la branche (étape 5), mettre à jour le corps de la PR s'il ne reflète plus les commits (`gh pr edit --body-file`), et donner son URL, sans en créer une autre. Une PR fermée ou mergée sur le même nom de branche ne compte pas.
+- Une PR ouverte existe déjà : lancer quand même les vérifications (étape 2), puis pousser la branche (étape 6), mettre à jour le corps de la PR s'il ne reflète plus les commits (`gh pr edit --body-file`), et donner son URL, sans en créer une autre. Une PR fermée ou mergée sur le même nom de branche ne compte pas.
 
 ---
 
@@ -73,7 +73,23 @@ Lire les commits et le diff pour savoir ce que la PR contient.
 
 ---
 
-### Étape 4 — Changeset
+### Étape 4 — Checklist du repo
+
+```bash
+ls "$(git rev-parse --show-toplevel)/.claude/checklists/pr.md" 2>/dev/null
+```
+
+S'il existe, le lire **avec l'outil Read** plutôt qu'avec `cat`, dont le hook rtk filtre la sortie sur certains fichiers : une case perdue en route ne serait pas vérifiée. Confronter chaque case au diff de l'étape 3 :
+
+- respectée : elle ira dans « Vérifications » du corps de la PR ;
+- non respectée : corriger et commiter avant de pousser, ou, si elle ne peut pas l'être dans cette PR, la reporter non cochée avec sa raison ;
+- sans objet pour ce diff : l'omettre.
+
+Sans fichier, passer.
+
+---
+
+### Étape 5 — Changeset
 
 Seulement si le repo utilise Changesets (`.changeset/config.json` existe) ; sinon passer.
 
@@ -112,7 +128,7 @@ Jamais `[skip ci]` dans ce commit : le squash propagerait le tag au commit de `$
 
 ---
 
-### Étape 5 — Pousser la branche
+### Étape 6 — Pousser la branche
 
 ```bash
 git push --set-upstream origin "$BRANCH"
@@ -123,7 +139,7 @@ La forme longue est voulue : rtk retire `-u`, et sans upstream `gh pr create` é
 
 ---
 
-### Étape 6 — Créer la PR
+### Étape 7 — Créer la PR
 
 - **Titre** : `type(scope): description`, en français, tiré de la branche et des commits (ex. `fix(transitions): aligner le fondu sur le BPM`)
 - **Base** : `$BASE`
@@ -152,16 +168,17 @@ Scénario du constat et chemin nominal, rejoués sur la branche.
 ## Vérifications
 
 - [ ] [chaque vérification lancée à l'étape 2, avec son résultat]
+- [ ] [chaque case de `.claude/checklists/pr.md` qui s'applique, étape 4]
 - [ ] Changeset ajouté si commits `feat` ou `fix` (`.changeset/*.md`)
 EOF
 gh pr create --base "$BASE" --head "$BRANCH" --title "type(scope): description" --body-file "$BODY"
 ```
 
-Adapter le corps : retirer ce qui ne s'applique pas (pas de Changesets, pas de mesure possible), ajouter la ligne d'attribution demandée par la session s'il y en a une.
+Adapter le corps : retirer ce qui ne s'applique pas (pas de Changesets, pas de checklist du repo, pas de mesure possible), ajouter la ligne d'attribution demandée par la session s'il y en a une.
 
 ---
 
-### Étape 7 — Rendre compte
+### Étape 8 — Rendre compte
 
 Si la PR ferme une issue, vérifier si c'est la dernière sous-issue ouverte d'une epic : GitHub ne ferme pas l'epic avec elle. Un seul appel, qui ne sort rien dans le cas courant (remplacer `{owner}/{repo}` par `nina-fm/<repo>` pour une issue d'un autre repo) :
 

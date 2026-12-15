@@ -194,11 +194,12 @@ Contenu actuel :
 - **Agent `nina:api-explorer`** (`agents/`) : contexte de `nina.fm-api` pour les apps — endpoints, format de réponse, auth. Il lit le code de l'API dans le repo frère `../nina.fm-api/` ; depuis une app, ce dossier est hors du projet, et ses lectures sont refusées tant que l'app ne l'ouvre pas (voir « Accès à l'API » ci-dessous).
 - **Commandes communes** : `/nina:epic`, `/nina:task`, `/nina:pr`, `/nina:review`, `/nina:plan`, `/nina:harnais` (`commands/`, voir « Commandes Disponibles »). Tronc commun à tous les repos : elles passent par `gh`, et déduisent ce qui se déduit — le repo (`gh repo view`, `{owner}/{repo}` dans `gh api`), la branche par défaut, le nom du package et les scripts de vérification (`package.json`), l'usage de Changesets (`.changeset/config.json`). Ce qui est propre à une stack vient de la checklist du repo.
 
-**Checklists du repo** : `.claude/checklists/review.md` et `.claude/checklists/task.md`, à la racine du repo (`git rev-parse --show-toplevel`). Chacune est facultative : la commande la lit si elle existe et s'en passe sinon. Elles sont hors de `.claude/rules/`, qui se charge à chaque session, car elles ne servent qu'à la commande.
+**Checklists du repo** : `.claude/checklists/task.md`, `pr.md` et `review.md`, à la racine du repo (`git rev-parse --show-toplevel`). Chacune est facultative : la commande la lit si elle existe et s'en passe sinon. Elles sont hors de `.claude/rules/`, qui se charge à chaque session, car elles ne servent qu'à la commande.
 
 - **Contenu** : seulement ce que le tronc commun ne couvre pas — architecture cible, conventions du framework, dettes suivies. Ne pas y recopier la checklist commune (TypeScript, tests, sécurité, langue, changeset, recette), qui vit dans la commande.
 - **`review.md`** : des sections `#### <Domaine> (<fichiers visés>)` faites de cases `- [ ]`, en français. `/nina:review` les applique après les sections communes, aux fichiers qu'elles visent. Écrire d'abord ce que la case vise, le glob ensuite : une case rangée sous un glob plus étroit que sa portée est sautée en silence (mixtaper#65). Ce qui vise tout le repo va dans une section sans glob.
 - **`task.md`** : des étapes de planification propres au repo (`### <Étape>`), déroulées par `/nina:task` après l'exploration du code. Une étape qui produit une section du plan donne son titre et son tableau (`#### Où va le code` et ses colonnes) : la section s'insère avant « Fichiers à créer ».
+- **`pr.md`** : des cases `- [ ]` que `/nina:pr` confronte au diff avant de pousser, et reporte dans « Vérifications » du corps de la PR. Seulement ce qui doit être réglé avant d'ouvrir la PR (une régénération, un fichier à mettre à jour) ; ce qui se relit reste dans `review.md`.
 
 ```markdown
 <!-- .claude/checklists/review.md -->
@@ -296,7 +297,7 @@ nina.fm-api/                           ← Repo NestJS (son propre git)
 ├── docs/                              ← Architecture, Docker, migrations, versioning…
 └── .claude/
     ├── agents/                        ← Agents du repo (modules, fichiers Bruno)
-    ├── checklists/                    ← task.md, review.md (lues par /nina:task, /nina:review)
+    ├── checklists/                    ← task.md, review.md (lues par /nina:task, /nina:review ; pr.md, facultatif, par /nina:pr)
     ├── commands/                      ← /arch-context, /new-migration
     ├── rules/                         ← lessons.md
     └── settings.json                  ← Activation du plugin nina, permissions (lint, type-check, test)
@@ -390,7 +391,7 @@ Servies par le plugin nina dans tout repo qui l'active :
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/nina:task #N` ou `"description"` | Recette de constat, exploration et plan d'implémentation ; la branche, proposée dans le plan, est créée après approbation. Avec une issue, lit ses commentaires, son epic et ses bloqueurs, et nomme la branche d'après son titre. Applique `.claude/checklists/task.md`. Démarre l'issue dans le Project (`plan.sh start`). |
 | `/nina:epic #N` ou `"description"` | Explore et découpe une grande fonctionnalité ; une fois le découpage approuvé, crée les sous-issues, leurs dépendances, et les range dans le Project de l'epic, à son Horizon.                                                 |
-| `/nina:pr`                         | Vérifications déduites de `package.json`, changeset si le repo utilise Changesets, push avec upstream, `gh pr create`. Signale l'epic dont la PR ferme la dernière sous-issue ouverte.                          |
+| `/nina:pr`                         | Vérifications déduites de `package.json`, changeset si le repo utilise Changesets, cases de `.claude/checklists/pr.md`, push avec upstream, `gh pr create`. Signale l'epic dont la PR ferme la dernière sous-issue ouverte.                          |
 | `/nina:plan`                       | Revue du plan, au signal de `plan.sh` ou à la fermeture d'une epic : propose de monter, garder, descendre ou fermer chaque issue de Maintenant, Ensuite et Plus tard, puis applique ce qui est tranché.       |
 | `/nina:harnais`                    | Mesure ce que le harnais charge (`harnais.sh`) et ce que les sessions consomment (`harnais-conso.sh`, lu dans les transcripts), classe leçons, agents et étapes de commande (garder, condenser, scoper par `paths:`, agent → règle ou commande, déléguer à un sous-agent, supprimer avec preuve), fait trancher, applique et remesure. |
 | `/nina:review [N]`                 | Review du diff (PR `N` ou branche courante) avec la checklist commune et `.claude/checklists/review.md` ; avec `N`, publiée par `gh pr comment`. Tourne dans un sous-agent isolé en Opus (`context: fork`) : sans le biais de la session, et sans faire entrer le diff dans son contexte. |
