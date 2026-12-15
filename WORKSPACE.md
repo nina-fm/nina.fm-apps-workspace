@@ -210,6 +210,9 @@ Contenu actuel :
 ### Où va le code
 Lire `docs/ARCHITECTURE.md` et placer chaque morceau de code avec sa table « Où va ce code ? ».
 Section du plan : `#### Où va le code`, tableau `| Code | Destination |`.
+
+<!-- .claude/checklists/pr.md -->
+- [ ] Un contrat de l'API a changé : types régénérés (`pnpm types:sync`) et commités
 ```
 
 **Activation** dans un repo, via son `.claude/settings.json` :
@@ -297,7 +300,7 @@ nina.fm-api/                           ← Repo NestJS (son propre git)
 ├── docs/                              ← Architecture, Docker, migrations, versioning…
 └── .claude/
     ├── agents/                        ← Agents du repo (modules, fichiers Bruno)
-    ├── checklists/                    ← task.md, review.md (lues par /nina:task, /nina:review ; pr.md, facultatif, par /nina:pr)
+    ├── checklists/                    ← task.md, review.md, pr.md s'il y a lieu (lues par /nina:task, /nina:review, /nina:pr)
     ├── commands/                      ← /arch-context, /new-migration
     ├── rules/                         ← lessons.md
     └── settings.json                  ← Activation du plugin nina, permissions (lint, type-check, test)
