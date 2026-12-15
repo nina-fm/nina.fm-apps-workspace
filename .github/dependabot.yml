@@ -1,0 +1,20 @@
+# Les actions externes sont épinglées au SHA (workspace#61) : sans ce fichier, elles ne
+# monteraient plus jamais. Une PR groupée par mois, qui met à jour le SHA et son
+# commentaire `# vX.Y.Z` ; elle se relit et se merge comme une autre.
+#
+# Nos propres workflows (`nina-fm/…@main`) ne sont pas concernés : Dependabot ne suit
+# que les tags et SHA.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: chore(ci)

@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       # Les appelants de test ne sont inertes que parce qu'ils sont hors de
       # `.github/workflows/`. Déplacé là, l'appelant *valide* linterait proprement et
@@ -53,6 +53,11 @@ jobs:
             echo "::error::Un appelant de test est dans .github/workflows/ : il y deviendrait exécutable."
             exit 1
           fi
+
+      # Un tag d'action se déplace sans diff : chaque action externe s'épingle au SHA, et
+      # Dependabot propose les montées (workspace#61). Le script a sa suite dans les tests shell.
+      - name: Actions externes épinglées au SHA
+        run: bash .github/scripts/actions-epinglees.sh
 
       # Version épinglée : une montée d'actionlint peut ajouter des règles, et doit donc être
       # volontaire. Le script est téléchargé puis exécuté en deux temps, avec `--retry`, pour
