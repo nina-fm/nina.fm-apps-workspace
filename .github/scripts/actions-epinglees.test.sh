@@ -29,6 +29,7 @@ case_ tag-patch 1 1 '        uses: appleboy/ssh-action@v1.2.5'
 case_ sha-court 1 1 '      - uses: actions/checkout@d23441a'
 case_ sans-ref 1 1 '      - uses: actions/checkout'
 case_ sha-commente 0 0 "      - uses: actions/checkout@$SHA # v6.1.0"
+case_ tag-guillemets-doubles 1 1 '      - uses: "actions/checkout@v6"'
 case_ sha-guillemets 0 0 "        uses: 'docker/login-action@$SHA'"
 case_ locaux-ignores 0 0 '      - uses: ./.github/actions/ghcr-pull
     uses: nina-fm/nina.fm-apps-workspace/.github/workflows/build-release.yml@main
